@@ -1,59 +1,51 @@
-# AliskanlikTakip
+# 🌱 Alışkanlık Takip Uygulaması
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.0.2.
+Angular ile geliştirilmiş, localStorage tabanlı alışkanlık takip uygulaması.
 
-## Development server
-
-To start a local development server, run:
+## 🚀 Kurulum
 
 ```bash
+npm install
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Uygulama `http://localhost:4200` adresinde çalışır.
 
-## Code scaffolding
+## 📁 Mimari
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Feature-based mimari kullanılmıştır:
 
-```bash
-ng generate component component-name
-```
+- `core/` → StorageService, Guard
+- `shared/` → Reusable bileşenler, Pipe, Directive, Validator
+- `features/habits/` → Alışkanlık sayfaları, servis ve model
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## ✨ Özellikler
 
-```bash
-ng generate --help
-```
+- Alışkanlık ekleme, düzenleme, silme (CRUD)
+- Günlük işaretleme ve seri (streak) takibi
+- Filtreleme (bugün yapılan / yapılmayan) ve sıralama
+- Aktivite takvimi
+- İstatistik kartları ve pasta grafik
+- Seviye sistemi
+- localStorage ile kalıcı veri saklama
 
-## Building
+## 🔧 Teknik Detaylar
 
-To build the project run:
+| Özellik | Kullanım |
+|---|---|
+| Custom Pipe | `StreakPipe` → seri sayısını "X gün" formatına çevirir (`habit-card` içinde kullanılır) |
+| Custom Directive | `HighlightDirective` → alışkanlık kartına sol kenar rengi uygular (`habit-card` içinde kullanılır) |
+| Custom Validator | `noWhitespaceValidator` → form alanına sadece boşluk girilmesini engeller (`habits-form` içinde kullanılır) |
+| Route Guard | `unsavedChangesGuard` → formdan kaydetmeden çıkışta uyarı gösterir |
 
-```bash
-ng build
-```
+## 📸 Ekran Görüntüleri
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+> Ana sayfa, form ve istatistik ekran görüntüleri buraya eklenecek.
 
-## Running unit tests
+## 🛠️ Kullanılan Teknolojiler
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Angular 17+
+- Angular Material
+- RxJS
+- TypeScript
+- SCSS

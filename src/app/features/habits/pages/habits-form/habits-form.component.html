@@ -3,13 +3,8 @@
 
   <form [formGroup]="form" (ngSubmit)="kaydet()">
 
-    <div class="color-row" >
-      <label>🎨 Kart Rengi</label>
-      <input type="color" formControlName="renk">
-    </div>
-
     <mat-form-field appearance="outline">
-      <mat-label>Alışkanlık Adı *</mat-label>
+      <mat-label>Alışkanlık Adı</mat-label>
       <input matInput formControlName="ad" placeholder="Örn: Her gün 30 dk kitap oku">
       <mat-hint>En az 2 karakter olmalıdır</mat-hint>
       @if (form.get('ad')?.touched && form.get('ad')?.hasError('required')) {
@@ -34,16 +29,27 @@
       <input matInput formControlName="hedef" placeholder="Örn: 30 dakika, 10 sayfa...">
     </mat-form-field>
 
+       <mat-form-field appearance="outline">
+          <mat-label>Kategori *</mat-label>
+          <mat-select formControlName="kategori"> <mat-option value="Eğitim">📚 Eğitim</mat-option>
+            <mat-option value="Spor">🏃 Spor</mat-option>
+            <mat-option value="Sağlık">💧 Sağlık</mat-option>
+            <mat-option value="Finans">💰 Finans</mat-option>
+            <mat-option value="Diğer">📋 Diğer</mat-option>
+          </mat-select>
+        </mat-form-field>
 
-    <mat-form-field appearance="outline" style="margin-bottom: 30px;">
-      <mat-label>Sıklık *</mat-label>
-      <mat-select formControlName="siklik">
-        <mat-option value="günlük">📅 Günlük</mat-option>
-        <mat-option value="haftalık">📆 Haftalık</mat-option>
-      </mat-select>
-    </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Sıklık</mat-label>
+        <mat-select formControlName="siklik"> <mat-option value="günlük">📅 Günlük</mat-option>
+          <mat-option value="haftalık">📆 Haftalık</mat-option>
+        </mat-select>
+      </mat-form-field>
 
-  
+    <div class="color-row" >
+        <label>🎨 Kart Rengi</label>
+        <input type="color" formControlName="renk">
+    </div>
 
     <div class="form-actions">
       <button mat-raised-button color="primary" type="submit"

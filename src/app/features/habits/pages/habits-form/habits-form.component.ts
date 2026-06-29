@@ -30,6 +30,7 @@ export class HabitsFormComponent implements OnInit, UnsavedChanges {
 
   form = this.fb.group({
     ad: ['', [Validators.required, Validators.minLength(2), noWhitespaceValidator]],
+    kategori: ['Diğer', Validators.required],
     aciklama: [''],
     siklik: ['günlük', Validators.required],
     hedef: [''],

@@ -1,43 +1,122 @@
-<div class="page-container">
-  <div class="page-header">
-    <h1>🌱 Alışkanlıklarım</h1>
-    <a mat-raised-button color="primary" routerLink="/aliskanliklar/ekle"
-       style="border-radius:20px; padding: 0 20px;">
-      + Yeni Ekle
-    </a>
-  </div>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">🌱</div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" routerLink="/aliskanliklar">
+        <span class="nav-icon">🏠</span>
+        <span>Ana Sayfa</span>
+      </a>
+    </nav>
+  </aside>
 
-  <div class="filter-bar">
-    <mat-select [value]="filtre()" (valueChange)="filtreGuncelle($event)"
-                style="width:180px; background:white; border-radius:8px; padding: 4px 8px;">
-      <mat-option value="hepsi">📋 Hepsi</mat-option>
-      <mat-option value="yapilan">✅ Bugün Yapılanlar</mat-option>
-      <mat-option value="yapilmayan">⬜ Yapılmayanlar</mat-option>
-    </mat-select>
-
-    <mat-select [value]="siralama()" (valueChange)="siralamaGuncelle($event)"
-                style="width:180px; background:white; border-radius:8px; padding: 4px 8px;">
-      <mat-option value="tarih">🕐 Tarihe Göre</mat-option>
-      <mat-option value="seri">🔥 Seriye Göre</mat-option>
-    </mat-select>
-  </div>
-
-  @if (filtrelenmisHabits().length === 0) {
-    <div class="empty-state">
-      <div class="empty-icon">🌿</div>
-      <p>Henüz alışkanlık eklemedin.<br>İlk adımı atmaya ne dersin?</p>
-      <button mat-raised-button color="primary" style="border-radius:20px;"
-              (click)="router.navigate(['/aliskanliklar/ekle'])">
-        + İlk Alışkanlığı Ekle
-      </button>
+  <main class="main-content">
+    <div class="page-header">
+      <div>
+        <h1>Alışkanlıklarım</h1>
+        <p class="page-subtitle">Küçük adımlar, büyük değişimler.</p>
+      </div>
+      <a mat-raised-button routerLink="/aliskanliklar/ekle" class="add-btn">
+        + Yeni Alışkanlık
+      </a>
     </div>
-  }
 
-  @for (habit of filtrelenmisHabits(); track habit.id) {
-    <app-habit-card
-      [habit]="habit"
-      (isaretle)="gunIsaretle($event)"
-      (sil)="sil($event)">
-    </app-habit-card>
-  }
+    <div class="level-card" [style.borderLeftColor]="kullaniciSeviyesi().renk">
+      <div class="level-icon">{{ kullaniciSeviyesi().ikon }}</div>
+      <div class="level-info">
+        <div class="level-header-row">
+          <span class="level-title">Seviye: {{ kullaniciSeviyesi().baslik }}</span>
+          @if (kullaniciSeviyesi().kalan > 0) {
+            <span class="level-xp">Sonraki seviyeye <strong>{{ kullaniciSeviyesi().kalan }}</strong> adım</span>
+          } @else {
+            <span class="level-xp">Maksimum seviyedesin!</span>
+          }
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" [style.width.%]="kullaniciSeviyesi().yuzde" [style.backgroundColor]="kullaniciSeviyesi().renk"></div>
+        </div>
+        <div class="level-message">{{ kullaniciSeviyesi().mesaj }}</div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <span class="stat-icon green">✅</span>
+        <div>
+          <div class="stat-number">{{ toplamTamamlanan() }}</div>
+          <div class="stat-label">Tamamlanan</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon orange">🔥</span>
+        <div>
+          <div class="stat-number">{{ toplamDevamEden() }}</div>
+          <div class="stat-label">Devam Eden</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon purple">⭐</span>
+        <div>
+          <div class="stat-number">{{ enUzunSeri() | streak}}</div>
+          <div class="stat-label">Günlük Seri</div>
+        </div>
+      </div>
+    </div> 
+
+    <div class="dashboard-row">
+        <div class="chart-card">
+          <h2>{{ takvimVerisi().ayAdi }} Aktivite Takvimi</h2>
+          <div class="heatmap">
+            @for (gun of takvimVerisi().gunler; track gun.tarih) {
+              <button type="button" class="heat-square" 
+                      [style.backgroundColor]="gun.miktar > 0 ? '#81c784' : '#ffffff'"
+                      (click)="gunBilgisiGoster(gun)">
+                      <span class="day-number">{{ gun.gun }}</span>
+              </button>
+            }
+        </div>
+      </div>
+      
+      <div class="chart-card">
+        <h2>Alışkanlık Dağılımı</h2>
+        <div class="canvas-container" style="height: 250px;">
+          <canvas baseChart 
+                  style="width: 100% !important; height: 100% !important;"
+                  [data]="kategoriPastaGrafikVerisi()" 
+                  [options]="grafikAyarlariPasta" 
+                  [type]="'pie'">
+          </canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <h2>Aktivite Grafiği</h2>
+        <span class="chart-subtitle">Son 7 günlük tamamlama performansı</span>
+      </div>
+      <div class="canvas-container">
+        <canvas baseChart [data]="grafikVerisi()" [options]="grafikAyarlari" [type]="'bar'"></canvas>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <mat-select [value]="filtre()" (valueChange)="filtreGuncelle($event)" class="filter-select">
+        <mat-option value="hepsi">📋 Hepsi</mat-option>
+        <mat-option value="yapilan">✅ Bugün Yapılanlar</mat-option>
+        <mat-option value="yapilmayan">⬜ Yapılmayanlar</mat-option>
+      </mat-select>
+      <mat-select [value]="siralama()" (valueChange)="siralamaGuncelle($event)" class="filter-select">
+        <mat-option value="tarih">🕐 Tarihe Göre</mat-option>
+        <mat-option value="seri">🔥 Seriye Göre</mat-option>
+      </mat-select>
+    </div>
+
+    @if (filtrelenmisHabits().length === 0) {
+      <app-empty-state mesaj="Henüz alışkanlık eklemedin." butonYazisi="İlk Alışkanlığı Ekle" (aksiyonTiklandi)="router.navigate(['/aliskanliklar/ekle'])"></app-empty-state>
+    }
+
+    @for (habit of filtrelenmisHabits(); track habit.id) {
+      <app-habit-card [habit]="habit" (isaretle)="gunIsaretle($event)" (sil)="sil($event)"></app-habit-card>
+    }
+  </main>
 </div>
