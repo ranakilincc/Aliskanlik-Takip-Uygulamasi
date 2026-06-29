@@ -1,0 +1,43 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>🌱 Alışkanlıklarım</h1>
+    <a mat-raised-button color="primary" routerLink="/aliskanliklar/ekle"
+       style="border-radius:20px; padding: 0 20px;">
+      + Yeni Ekle
+    </a>
+  </div>
+
+  <div class="filter-bar">
+    <mat-select [value]="filtre()" (valueChange)="filtreGuncelle($event)"
+                style="width:180px; background:white; border-radius:8px; padding: 4px 8px;">
+      <mat-option value="hepsi">📋 Hepsi</mat-option>
+      <mat-option value="yapilan">✅ Bugün Yapılanlar</mat-option>
+      <mat-option value="yapilmayan">⬜ Yapılmayanlar</mat-option>
+    </mat-select>
+
+    <mat-select [value]="siralama()" (valueChange)="siralamaGuncelle($event)"
+                style="width:180px; background:white; border-radius:8px; padding: 4px 8px;">
+      <mat-option value="tarih">🕐 Tarihe Göre</mat-option>
+      <mat-option value="seri">🔥 Seriye Göre</mat-option>
+    </mat-select>
+  </div>
+
+  @if (filtrelenmisHabits().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">🌿</div>
+      <p>Henüz alışkanlık eklemedin.<br>İlk adımı atmaya ne dersin?</p>
+      <button mat-raised-button color="primary" style="border-radius:20px;"
+              (click)="router.navigate(['/aliskanliklar/ekle'])">
+        + İlk Alışkanlığı Ekle
+      </button>
+    </div>
+  }
+
+  @for (habit of filtrelenmisHabits(); track habit.id) {
+    <app-habit-card
+      [habit]="habit"
+      (isaretle)="gunIsaretle($event)"
+      (sil)="sil($event)">
+    </app-habit-card>
+  }
+</div>

@@ -1,0 +1,43 @@
+<div class="habit-card" [style.border-left-color]="habit.renk || '#6c63ff'">
+  <div class="card-header">
+    <div>
+      <div class="card-title">{{ habit.ad }}</div>
+      <div class="card-subtitle">
+        {{ habit.siklik === 'günlük' ? '📅 Günlük' : '📆 Haftalık' }}
+        @if (habit.hedef) {
+          • 🎯 {{ habit.hedef }}
+        }
+      </div>
+    </div>
+    <div class="card-actions">
+      <a mat-icon-button [routerLink]="['/aliskanliklar', habit.id, 'duzenle']"
+         matTooltip="Düzenle">
+        ✏️
+      </a>
+      <button mat-icon-button (click)="sil.emit(habit.id)" matTooltip="Sil"
+              style="color: #e53935;">
+        🗑️
+      </button>
+    </div>
+  </div>
+
+  @if (habit.aciklama) {
+    <div class="card-body">{{ habit.aciklama }}</div>
+  }
+
+  <div class="card-footer">
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <span class="streak-badge">🔥 {{ streak() | streak }}</span>
+      @if (bugunYapildiMi()) {
+        <span class="done-badge">✅ Bugün yapıldı</span>
+      }
+    </div>
+
+    <button mat-raised-button
+            [style.background]="bugunYapildiMi() ? '#e8f5e9' : habit.renk || '#6c63ff'"
+            [style.color]="bugunYapildiMi() ? '#2e7d32' : 'white'"
+            (click)="isaretle.emit(habit.id)">
+      {{ bugunYapildiMi() ? '↩ Geri Al' : '✓ Yaptım' }}
+    </button>
+  </div>
+</div>

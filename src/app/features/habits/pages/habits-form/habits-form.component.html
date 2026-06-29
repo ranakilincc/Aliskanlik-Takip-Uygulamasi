@@ -1,0 +1,60 @@
+<div class="form-container">
+  <h2>{{ duzenlemeId ? '✏️ Alışkanlığı Düzenle' : '✨ Yeni Alışkanlık Ekle' }}</h2>
+
+  <form [formGroup]="form" (ngSubmit)="kaydet()">
+
+    <div class="color-row" >
+      <label>🎨 Kart Rengi</label>
+      <input type="color" formControlName="renk">
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Alışkanlık Adı *</mat-label>
+      <input matInput formControlName="ad" placeholder="Örn: Her gün 30 dk kitap oku">
+      <mat-hint>En az 2 karakter olmalıdır</mat-hint>
+      @if (form.get('ad')?.touched && form.get('ad')?.hasError('required')) {
+        <mat-error>Ad zorunludur.</mat-error>
+      }
+      @if (form.get('ad')?.touched && form.get('ad')?.hasError('whitespace')) {
+        <mat-error>Sadece boşluk olamaz.</mat-error>
+      }
+      @if (form.get('ad')?.touched && form.get('ad')?.hasError('minlength')) {
+        <mat-error>En az 2 karakter olmalıdır.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Açıklama</mat-label>
+      <textarea matInput formControlName="aciklama" rows="3"
+                placeholder="Bu alışkanlık hakkında kısa bir açıklama..."></textarea>
+    </mat-form-field>
+
+     <mat-form-field appearance="outline">
+      <mat-label>Hedef</mat-label>
+      <input matInput formControlName="hedef" placeholder="Örn: 30 dakika, 10 sayfa...">
+    </mat-form-field>
+
+
+    <mat-form-field appearance="outline" style="margin-bottom: 30px;">
+      <mat-label>Sıklık *</mat-label>
+      <mat-select formControlName="siklik">
+        <mat-option value="günlük">📅 Günlük</mat-option>
+        <mat-option value="haftalık">📆 Haftalık</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+  
+
+    <div class="form-actions">
+      <button mat-raised-button color="primary" type="submit"
+              [disabled]="form.invalid" style="border-radius:20px; padding: 0 24px;">
+        {{ duzenlemeId ? '💾 Güncelle' : '✨ Kaydet' }}
+      </button>
+      <button mat-stroked-button type="button" (click)="iptal()"
+              style="border-radius:20px;">
+        İptal
+      </button>
+    </div>
+
+  </form>
+</div>
