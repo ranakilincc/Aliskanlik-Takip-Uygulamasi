@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, computed, inject } from '@angul
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { Habit } from '../../models/habit.model';
+import { Habit } from '../../../../core/models/habit.model';
 import { HabitsService } from '../../services/habits.service';
 import { StreakPipe } from '../../../../shared/pipes/streak.pipe';
 import { HighlightDirective } from '../../../../shared/directives/highlight.directive';
@@ -11,7 +11,8 @@ import { HighlightDirective } from '../../../../shared/directives/highlight.dire
   selector: 'app-habit-card',
   standalone: true,
   imports: [MatCardModule, MatButtonModule, RouterLink, StreakPipe, HighlightDirective],
-  templateUrl: './habit-card.component.html'
+  templateUrl: './habit-card.component.html',
+  styleUrl: './habit-card.component.scss'
 })
 export class HabitCardComponent {
   @Input() habit!: Habit;
@@ -29,4 +30,15 @@ export class HabitCardComponent {
   bugunYapildiMi(): boolean {
     return this.habit.tamamlananGunler.includes(this.bugun);
   }
+
+  kategoriEmoji(kategori: string): string {
+  const emojiler: Record<string, string> = {
+    'Eğitim': '',
+    'Spor': '',
+    'Sağlık': '',
+    'Finans': '',
+    'Diğer': ''
+  };
+  return emojiler[kategori] ?? '📌';
+}
 }

@@ -1,11 +1,16 @@
+<div class="back-bar">
+  <a routerLink="/aliskanliklar" class="back-btn">← Ana Sayfa</a>
+</div>
+
 <div class="form-container">
-  <h2>{{ duzenlemeId ? '✏️ Alışkanlığı Düzenle' : '✨ Yeni Alışkanlık Ekle' }}</h2>
+  <h2>{{ duzenlemeId ? ' Alışkanlığı Düzenle' : ' Yeni Alışkanlık Ekle' }}</h2>
 
   <form [formGroup]="form" (ngSubmit)="kaydet()">
 
     <mat-form-field appearance="outline">
       <mat-label>Alışkanlık Adı</mat-label>
-      <input matInput formControlName="ad" placeholder="Örn: Her gün 30 dk kitap oku">
+      <input matInput formControlName="ad" maxlength="20" placeholder="Örn: Her gün 30 dk kitap oku">
+      <mat-hint align="end">{{ form.get('ad')?.value?.length || 0 }}/20</mat-hint>
       <mat-hint>En az 2 karakter olmalıdır</mat-hint>
       @if (form.get('ad')?.touched && form.get('ad')?.hasError('required')) {
         <mat-error>Ad zorunludur.</mat-error>
@@ -18,49 +23,44 @@
       }
     </mat-form-field>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Açıklama</mat-label>
-      <textarea matInput formControlName="aciklama" rows="3"
-                placeholder="Bu alışkanlık hakkında kısa bir açıklama..."></textarea>
-    </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Açıklama</mat-label>
+    <textarea matInput formControlName="aciklama" rows="3" maxlength="50"
+              placeholder="Bu alışkanlık hakkında kısa bir açıklama..."></textarea>
+    <mat-hint align="end">{{ form.get('aciklama')?.value?.length || 0 }}/50</mat-hint>
+  </mat-form-field>
 
-     <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline">
       <mat-label>Hedef</mat-label>
-      <input matInput formControlName="hedef" placeholder="Örn: 30 dakika, 10 sayfa...">
+      <input matInput formControlName="hedef" maxlength="20">
+      <mat-hint align="end">{{ form.get('hedef')?.value?.length || 0 }}/20</mat-hint>
     </mat-form-field>
 
        <mat-form-field appearance="outline">
           <mat-label>Kategori *</mat-label>
-          <mat-select formControlName="kategori"> <mat-option value="Eğitim">📚 Eğitim</mat-option>
-            <mat-option value="Spor">🏃 Spor</mat-option>
-            <mat-option value="Sağlık">💧 Sağlık</mat-option>
-            <mat-option value="Finans">💰 Finans</mat-option>
-            <mat-option value="Diğer">📋 Diğer</mat-option>
+          <mat-select formControlName="kategori"> <mat-option value="Eğitim"> Eğitim</mat-option>
+            <mat-option value="Spor"> Spor</mat-option>
+            <mat-option value="Sağlık"> Sağlık</mat-option>
+            <mat-option value="Finans"> Finans</mat-option>
+            <mat-option value="Diğer"> Diğer</mat-option>
           </mat-select>
         </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>Sıklık</mat-label>
-        <mat-select formControlName="siklik"> <mat-option value="günlük">📅 Günlük</mat-option>
-          <mat-option value="haftalık">📆 Haftalık</mat-option>
+        <mat-select formControlName="siklik"> <mat-option value="günlük"> Günlük</mat-option>
+          <mat-option value="haftalık"> Haftalık</mat-option>
         </mat-select>
       </mat-form-field>
 
     <div class="color-row" >
-        <label>🎨 Kart Rengi</label>
+        <label> Kart Rengi</label>
         <input type="color" formControlName="renk">
     </div>
 
     <div class="form-actions">
-      <button mat-raised-button color="primary" type="submit"
-              [disabled]="form.invalid" style="border-radius:20px; padding: 0 24px;">
-        {{ duzenlemeId ? '💾 Güncelle' : '✨ Kaydet' }}
-      </button>
-      <button mat-stroked-button type="button" (click)="iptal()"
-              style="border-radius:20px;">
-        İptal
-      </button>
+      <button type="button" mat-raised-button class="action-btn save-btn" (click)="kaydet()">Kaydet</button>
+      <button type="button" mat-button class="action-btn cancel-btn" (click)="iptal()">İptal</button>
     </div>
-
   </form>
 </div>

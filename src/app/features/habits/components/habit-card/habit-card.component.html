@@ -1,22 +1,25 @@
 <div class="habit-card" [style.border-left-color]="habit.renk || '#6c63ff'">
+  
   <div class="card-header">
-    <div>
+    <div class="title-info">
       <div class="card-title">{{ habit.ad }}</div>
       <div class="card-subtitle">
-        {{ habit.siklik === 'günlük' ? '📅 Günlük' : '📆 Haftalık' }}
+        {{ habit.siklik === 'günlük' ? 'Günlük' : 'Haftalık' }}
         @if (habit.hedef) {
           • 🎯 {{ habit.hedef }}
         }
+        @if (habit.kategori) {
+          • {{ kategoriEmoji(habit.kategori) }} {{ habit.kategori }}
+        }
       </div>
     </div>
+
     <div class="card-actions">
-      <a mat-icon-button [routerLink]="['/aliskanliklar', habit.id, 'duzenle']"
-         matTooltip="Düzenle">
+      <a mat-icon-button [routerLink]="['/aliskanliklar', habit.id, 'duzenle']" matTooltip="Düzenle">
         ✏️
       </a>
-      <button mat-icon-button (click)="sil.emit(habit.id)" matTooltip="Sil"
-              style="color: #e53935;">
-        🗑️
+      <button mat-icon-button (click)="sil.emit(habit.id)" matTooltip="Sil">
+        <span class="delete-icon-red">🗑️</span>
       </button>
     </div>
   </div>

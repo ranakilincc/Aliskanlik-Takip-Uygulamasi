@@ -1,26 +1,42 @@
+@if (menuAcik) {
+  <div class="sidebar-overlay" (click)="menuToggle()"></div>
+}
 <div class="layout">
-  <aside class="sidebar">
+  <aside class="sidebar" [class.open]="menuAcik">
+    <button class="close-menu-btn" (click)="menuToggle()">✕</button>
     <div class="sidebar-logo">🌱</div>
     <nav class="sidebar-nav">
-      <a class="nav-item active" routerLink="/aliskanliklar">
-        <span class="nav-icon">🏠</span>
-        <span>Ana Sayfa</span>
-      </a>
+        <a class="nav-item active" routerLink="/aliskanliklar">
+          <span class="nav-icon"></span>
+          <span>Ana Sayfa</span>
+        </a>
+        <a class="nav-item" routerLink="/aliskanliklar/basarilar">
+          <span class="nav-icon"></span>
+          <span>Başarılar</span>
+        </a>
     </nav>
+    <button class="theme-toggle-sidebar" (click)="themeService.toggle()">
+  {{ themeService.isDark() ? 'Açık Mod' : 'Koyu Mod' }}
+</button>
   </aside>
 
   <main class="main-content">
+    <button class="mobile-menu-btn" (click)="menuToggle()">☰</button>
+
     <div class="page-header">
-      <div>
+      <div class="header-top">
         <h1>Alışkanlıklarım</h1>
-        <p class="page-subtitle">Küçük adımlar, büyük değişimler.</p>
       </div>
-      <a mat-raised-button routerLink="/aliskanliklar/ekle" class="add-btn">
+      <p class="page-subtitle">Küçük adımlar, büyük değişimler.</p>
+      <a mat-raised-button routerLink="/aliskanliklar/ekle" class="add-btn desktop-add-btn">
+        + Yeni Alışkanlık
+      </a>
+      <a mat-raised-button routerLink="/aliskanliklar/ekle" class="add-btn mobile-add-btn">
         + Yeni Alışkanlık
       </a>
     </div>
 
-    <div class="level-card" [style.borderLeftColor]="kullaniciSeviyesi().renk">
+      <div class="level-card" [style.borderLeftColor]="kullaniciSeviyesi().renk">
       <div class="level-icon">{{ kullaniciSeviyesi().ikon }}</div>
       <div class="level-info">
         <div class="level-header-row">
@@ -64,16 +80,21 @@
 
     <div class="dashboard-row">
         <div class="chart-card">
-          <h2>{{ takvimVerisi().ayAdi }} Aktivite Takvimi</h2>
-          <div class="heatmap">
-            @for (gun of takvimVerisi().gunler; track gun.tarih) {
-              <button type="button" class="heat-square" 
-                      [style.backgroundColor]="gun.miktar > 0 ? '#81c784' : '#ffffff'"
-                      (click)="gunBilgisiGoster(gun)">
-                      <span class="day-number">{{ gun.gun }}</span>
-              </button>
-            }
-        </div>
+          <div class="calendar-header">
+            <button type="button" (click)="ayDegistir(-1)">❮</button>
+            <h2>{{ takvimVerisi().ayBaslik }}</h2>
+            <button type="button" (click)="ayDegistir(1)">❯</button>
+          </div>
+
+            <div class="heatmap">
+              @for (gun of takvimVerisi().gunler; track gun.tarih) {
+                <button type="button" class="heat-square" 
+                        [class.completed]="gun.miktar > 0"
+                        (click)="gunBilgisiGoster(gun)">
+                        <span class="day-number">{{ gun.gun }}</span>
+                </button>
+              }
+            </div>
       </div>
       
       <div class="chart-card">
@@ -100,23 +121,53 @@
     </div>
 
     <div class="filter-bar">
-      <mat-select [value]="filtre()" (valueChange)="filtreGuncelle($event)" class="filter-select">
-        <mat-option value="hepsi">📋 Hepsi</mat-option>
-        <mat-option value="yapilan">✅ Bugün Yapılanlar</mat-option>
-        <mat-option value="yapilmayan">⬜ Yapılmayanlar</mat-option>
-      </mat-select>
-      <mat-select [value]="siralama()" (valueChange)="siralamaGuncelle($event)" class="filter-select">
-        <mat-option value="tarih">🕐 Tarihe Göre</mat-option>
-        <mat-option value="seri">🔥 Seriye Göre</mat-option>
-      </mat-select>
-    </div>
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="Alışkanlık ara..."
+           [value]="aramaMetni()"
+           (input)="aramaGuncelle($any($event.target).value)">
+  </div>
+
+  <div class="pill-group">
+    <button type="button" class="pill-btn" [class.active]="filtre() === 'hepsi'"
+            (click)="filtreGuncelle('hepsi')">Hepsi</button>
+    <button type="button" class="pill-btn" [class.active]="filtre() === 'yapilan'"
+            (click)="filtreGuncelle('yapilan')">✅ Yapılanlar</button>
+    <button type="button" class="pill-btn" [class.active]="filtre() === 'yapilmayan'"
+            (click)="filtreGuncelle('yapilmayan')">⬜ Yapılmayanlar</button>
+  </div>
+
+  <div class="dropdown-group">
+    <mat-select [value]="kategoriFiltre()" (valueChange)="kategoriGuncelle($event)" class="filter-select">
+      <mat-option value="hepsi">Tüm Kategoriler</mat-option>
+      <mat-option value="Eğitim"> Eğitim</mat-option>
+      <mat-option value="Spor"> Spor</mat-option>
+      <mat-option value="Sağlık"> Sağlık</mat-option>
+      <mat-option value="Finans"> Finans</mat-option>
+      <mat-option value="Diğer"> Diğer</mat-option>
+    </mat-select>
+
+    <mat-select [value]="siralama()" (valueChange)="siralamaGuncelle($event)" class="filter-select">
+      <mat-option value="tarih">Tarihe Göre</mat-option>
+      <mat-option value="seri"> Seriye Göre</mat-option>
+    </mat-select>
+  </div>
+</div>
 
     @if (filtrelenmisHabits().length === 0) {
-      <app-empty-state mesaj="Henüz alışkanlık eklemedin." butonYazisi="İlk Alışkanlığı Ekle" (aksiyonTiklandi)="router.navigate(['/aliskanliklar/ekle'])"></app-empty-state>
-    }
+  @if (filtre() === 'hepsi') {
+    <app-empty-state mesaj="Henüz alışkanlık eklemedin." butonYazisi="İlk Alışkanlığı Ekle" (aksiyonTiklandi)="router.navigate(['/aliskanliklar/ekle'])"></app-empty-state>
+  } @else if (filtre() === 'yapilan') {
+    <app-empty-state mesaj="Bugün henüz hiçbir alışkanlık yapmadınız. Bir alışkanlığı yerine getirin!" butonYazisi="Alışkanlıklarıma Git" (aksiyonTiklandi)="filtreGuncelle('hepsi')"></app-empty-state>
+  } @else {
+    <app-empty-state mesaj="Harika! Bugün tüm alışkanlıklarını tamamlamışsın." butonYazisi="Alışkanlıklarıma Git" (aksiyonTiklandi)="filtreGuncelle('hepsi')"></app-empty-state>
+  }
+}
 
-    @for (habit of filtrelenmisHabits(); track habit.id) {
-      <app-habit-card [habit]="habit" (isaretle)="gunIsaretle($event)" (sil)="sil($event)"></app-habit-card>
-    }
+   <div class="habit-grid">
+  @for (habit of filtrelenmisHabits(); track habit.id) {
+    <app-habit-card [habit]="habit" (isaretle)="gunIsaretle($event)" (sil)="sil($event)"></app-habit-card>
+  }
+</div>
   </main>
 </div>

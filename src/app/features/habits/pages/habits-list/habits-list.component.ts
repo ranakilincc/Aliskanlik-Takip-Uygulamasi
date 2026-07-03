@@ -14,6 +14,11 @@ import { StreakPipe } from '../../../../shared/pipes/streak.pipe';
 import { ChartConfiguration, ChartOptions } from 'chart.js';
 import { BaseChartDirective } from 'ng2-charts';
 import confetti from 'canvas-confetti';
+import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
+import { MatInputModule } from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { ThemeService } from '../../../../core/services/theme.service';
 
 @Component({
   selector: 'app-habits-list',
@@ -21,14 +26,25 @@ import confetti from 'canvas-confetti';
   imports: [
     CommonModule, RouterLink, MatButtonModule, MatSelectModule, FormsModule,
     HabitCardComponent, EmptyStateComponent,
-    BaseChartDirective , StreakPipe
+    BaseChartDirective , StreakPipe, MatSnackBarModule,MatInputModule, MatFormFieldModule, MatIconModule
   ],
-  templateUrl: './habits-list.component.html'
+  templateUrl: './habits-list.component.html',
+  styleUrl: './habits-list.component.scss'
 })
 export class HabitsListComponent {
+
+  themeService = inject(ThemeService);
+
+  menuAcik: boolean = false;
   private habitsService = inject(HabitsService);
   private dialog = inject(MatDialog);
   router = inject(Router);
+
+  private snackBar = inject(MatSnackBar);
+
+  menuToggle() {
+    this.menuAcik = !this.menuAcik;
+  }
 
   constructor() {
     Chart.register(...registerables);
@@ -36,6 +52,8 @@ export class HabitsListComponent {
 
   filtre = signal<'hepsi' | 'yapilan' | 'yapilmayan'>('hepsi');
   siralama = signal<'tarih' | 'seri'>('tarih');
+  aramaMetni = signal('');
+  kategoriFiltre = signal<string>('hepsi');
 
   bugun = new Date().toISOString().split('T')[0];
 
@@ -51,29 +69,25 @@ export class HabitsListComponent {
     ).length
   );
 
-  // Seviye Sistemi: Kullanıcının eforuna göre fidan büyür ve çubuk dolar
-  kullaniciSeviyesi = computed(() => {
-    // Toplam işaretlenen gün sayısını buluyoruz
-    const toplam = this.habitsService.habits().reduce((acc, habit) => acc + habit.tamamlananGunler.length, 0);
+kullaniciSeviyesi = computed(() => {
+  const seri = this.enUzunSeri();
 
-    let seviye = { ikon: '', baslik: '', mesaj: '', renk: '', yuzde: 0, kalan: 0 };
+  let seviye = { ikon: '', baslik: '', mesaj: '', renk: '', yuzde: 0, kalan: 0 };
 
-    if (toplam < 5) {
-      // 0-5 arası: Tohum
-      seviye = { ikon: '🌱', baslik: 'Tohum', mesaj: 'Yolculuk yeni başlıyor!', renk: '#795548', yuzde: (toplam / 5) * 100, kalan: 5 - toplam };
-    } else if (toplam < 15) {
-      // 5-15 arası: Fidan
-      seviye = { ikon: '🌿', baslik: 'Fidan', mesaj: 'Alışkanlıkların kök salıyor!', renk: '#2e7d32', yuzde: ((toplam - 5) / 10) * 100, kalan: 15 - toplam };
-    } else if (toplam < 30) {
-      // 15-30 arası: Ağaç
-      seviye = { ikon: '🌳', baslik: 'Ağaç', mesaj: 'Harika bir istikrar!', renk: '#1b5e20', yuzde: ((toplam - 15) / 15) * 100, kalan: 30 - toplam };
-    } else {
-      // 30+ Orman (Maksimum seviye)
-      seviye = { ikon: '🌎', baslik: 'Orman', mesaj: 'Kendi ekosistemini kurdun!', renk: '#00695c', yuzde: 100, kalan: 0 };
-    }
+  if (seri < 5) {
+    seviye = { ikon: '🌱', baslik: 'Tohum', mesaj: 'Yolculuk yeni başlıyor!', renk: '#795548', yuzde: (seri / 5) * 100, kalan: 5 - seri };
+  } else if (seri < 10) {
+    seviye = { ikon: '🌿', baslik: 'Fidan', mesaj: 'Alışkanlıkların kök salıyor!', renk: '#2e7d32', yuzde: ((seri - 5) / 5) * 100, kalan: 10 - seri };
+  } else if (seri < 50) {
+    seviye = { ikon: '🌳', baslik: 'Ağaç', mesaj: 'Harika bir istikrar!', renk: '#1b5e20', yuzde: ((seri - 10) / 40) * 100, kalan: 50 - seri };
+  } else if (seri < 100) {
+    seviye = { ikon: '🌲', baslik: 'Koru', mesaj: 'Gerçek bir alışkanlık ustasısın!', renk: '#00695c', yuzde: ((seri - 50) / 50) * 100, kalan: 100 - seri };
+  } else {
+    seviye = { ikon: '🌎', baslik: 'Orman', mesaj: 'Kendi ekosistemini kurdun!', renk: '#004d40', yuzde: 100, kalan: 0 };
+  }
 
-    return seviye;
-  });
+  return seviye;
+});
 
   enUzunSeri = computed(() => {
     const seriler = this.habitsService.habits().map(h =>
@@ -82,8 +96,19 @@ export class HabitsListComponent {
     return seriler.length ? Math.max(...seriler) : 0;
   });
 
+
+
   filtrelenmisHabits = computed(() => {
     let liste = this.habitsService.habits();
+
+    const arama = this.aramaMetni().toLowerCase().trim();
+    if (arama) {
+      liste = liste.filter(h => h.ad.toLowerCase().includes(arama));
+    }
+
+    if (this.kategoriFiltre() !== 'hepsi') {
+    liste = liste.filter(h => h.kategori === this.kategoriFiltre());
+  }
 
     if (this.filtre() === 'yapilan') {
       liste = liste.filter(h => h.tamamlananGunler.includes(this.bugun));
@@ -103,7 +128,16 @@ export class HabitsListComponent {
     }
 
     return liste;
+
   });
+
+  aramaGuncelle(deger: string): void {
+    this.aramaMetni.set(deger);
+  }
+
+  kategoriGuncelle(deger: string): void {
+    this.kategoriFiltre.set(deger);
+  }
 
  
   grafikVerisi = computed<ChartConfiguration<'bar'>['data']>(() => {
@@ -164,14 +198,14 @@ export class HabitsListComponent {
     this.habitsService.gunIsaretle(id);
 
     const habit = this.habitsService.getById(id);
-  const bugun = new Date().toISOString().split('T')[0];
-  if (habit?.tamamlananGunler.includes(bugun)) {
-    confetti({
-      particleCount: 100,
-      spread: 70,
-      origin: { y: 0.6 }
-    });
-  }
+    const bugun = new Date().toISOString().split('T')[0];
+      if (habit?.tamamlananGunler.includes(bugun)) {
+        confetti({
+          particleCount: 100,
+          spread: 70,
+          origin: { y: 0.6 }
+        });
+      }
   }
 
   sil(id: number): void {
@@ -192,21 +226,43 @@ export class HabitsListComponent {
   }
 
   gunBilgisiGoster(gun: any) {
-  const mesaj = gun.tamamlananAliskanliklar.length > 0 
-    ? `Tarih: ${gun.tarih}\nTamamlananlar: ${gun.tamamlananAliskanliklar.join(', ')}` 
-    : `Tarih: ${gun.tarih}\nBu gün hiçbir alışkanlık tamamlanmadı.`;
+  let mesaj = '';
   
-  alert(mesaj); 
+  if (gun.tamamlananAliskanliklar.length > 0) {
+    const maddeler = gun.tamamlananAliskanliklar.map((aliskanlik: string) => `• ${aliskanlik}`).join('\n');
+    mesaj = `📅 ${gun.tarih}\n\nTamamlanan Alışkanlıklar:\n${maddeler}`;
+  } else {
+    mesaj = `📅 ${gun.tarih}\n\nBu gün hiçbir alışkanlık tamamlanmadı. 📋`;
+  }
+  
+  this.snackBar.open(mesaj, 'Kapat', {
+    duration: 5000, 
+    horizontalPosition: 'center',
+    verticalPosition: 'bottom', 
+    panelClass: ['merkez-liste-snackbar'] 
+  }); 
+}
+
+ayOffset = signal(0);
+
+ayDegistir(deger: number) {
+  this.ayOffset.update(v => v + deger);
 }
 
   takvimVerisi = computed(() => {
     const simdi = new Date();
     const yil = simdi.getFullYear();
-    const ay = simdi.getMonth(); // 0-11 arası
+    const ay = simdi.getMonth() + this.ayOffset();
     
-    // Ayın kaç gün çektiğini bul (0. gün bir sonraki ayın son günüdür)
+    // Date objesini doğru aya/yıla göre kur
+    const tarih = new Date(yil, ay, 1);
+    
+    // Ay ismini ve yılı al
+    const ayAdi = tarih.toLocaleDateString('tr-TR', { month: 'long' });
+    const yilAdi = tarih.getFullYear();
+    const ayBaslik = `${ayAdi} ${yilAdi}`; // "Temmuz 2026" gibi
+
     const ayinGunSayisi = new Date(yil, ay + 1, 0).getDate();
-    const ayAdi = simdi.toLocaleDateString('tr-TR', { month: 'long' });
 
     const gunler = [];
     for (let i = 1; i <= ayinGunSayisi; i++) {
@@ -220,7 +276,7 @@ export class HabitsListComponent {
         tamamlananAliskanliklar: tamamlananlar.map(h => h.ad)
       });
     }
-    return { ayAdi, gunler };
+    return { ayBaslik, gunler };
   });
 
   grafikAyarlariPasta: ChartOptions<'pie'> = {

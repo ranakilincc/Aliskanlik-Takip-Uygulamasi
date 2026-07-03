@@ -1,6 +1,6 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { Habit } from '../models/habit.model';
+import { Habit } from '../../../core/models/habit.model';
 import { StorageService } from '../../../core/services/storage.service';
 
 const STORAGE_KEY = 'aliskanliklar';
